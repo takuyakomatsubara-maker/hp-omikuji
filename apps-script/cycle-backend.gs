@@ -2,14 +2,17 @@
 //
 // セットアップ手順は ../CYCLE_SETUP.md を参照してください。
 // 1. Google スプレッドシートを新規作成
-// 2. 拡張機能 > Apps Script を開き、このファイルの内容を貼り付ける
-// 3. WRITE_TOKEN / READ_TOKEN を自分だけのランダムな文字列に書き換える
+// 2. Apps Scriptを開く(スプレッドシートの「拡張機能」から、または
+//    script.google.com で単体プロジェクトとして作ってもよい。後者の場合は
+//    下のSPREADSHEET_IDにスプレッドシートのIDを設定すること)
+// 3. このファイルの内容を貼り付ける
+// 4. WRITE_TOKEN / READ_TOKEN を自分だけのランダムな文字列に書き換える
 //    (このリポジトリは公開なので、ここには実際の値を書かないこと)
-// 4. setupSheets を一度実行して権限を許可し、シートを作成する
-// 5. デプロイ > 新しいデプロイ > ウェブアプリ
+// 5. setupSheets を一度実行して権限を許可し、シートを作成する
+// 6. デプロイ > 新しいデプロイ > ウェブアプリ
 //    - 実行するユーザー: 自分
 //    - アクセスできるユーザー: 全員
-// 6. 発行されたURLを控えておく(フロント側の設定で使う)
+// 7. 発行されたURLを控えておく(フロント側の設定で使う)
 
 // ここに書く7日/7日/28日という数字は「スプレッドシートの列」とは関係ない、
 // このファイル内のテスト関数だけで使う値なので調整不要。
@@ -17,6 +20,10 @@
 const CONFIG = {
   WRITE_TOKEN: "REPLACE_WITH_YOUR_OWN_WRITE_TOKEN", // 記録の追加・更新・削除ができるトークン
   READ_TOKEN: "REPLACE_WITH_YOUR_OWN_READ_TOKEN", // 閲覧しかできないトークン
+  // スプレッドシートの「拡張機能 > Apps Script」から開いた場合は空文字のままでよい。
+  // script.google.com で単体のプロジェクトとして作った場合は、
+  // スプレッドシートのURL(.../d/【ここ】/edit)に含まれるIDをここに入れる。
+  SPREADSHEET_ID: "",
 };
 
 // シートの定義。1箇所にまとめておくことで、列を増やしたくなったときもここだけ直せばよい。
@@ -102,9 +109,19 @@ function tokenRole(token) {
 
 // ---- シート操作 ----
 
+// SPREADSHEET_IDが設定されていればそれをIDで開く(単体プロジェクトの場合)。
+// 空文字なら、このスクリプトが紐づいているスプレッドシートを使う
+// (「拡張機能 > Apps Script」から開いた場合)。
+function getSpreadsheet() {
+  if (CONFIG.SPREADSHEET_ID) {
+    return SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+  }
+  return SpreadsheetApp.getActiveSpreadsheet();
+}
+
 function getSheet(key) {
   const def = SHEETS[key];
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet();
   let sheet = ss.getSheetByName(def.name);
   if (!sheet) {
     sheet = ss.insertSheet(def.name);

@@ -25,6 +25,27 @@
 
 ※もし他の人に見られた・共有してしまった等で不安な場合は、好きな文字列に自分で書き換えてしまって構いません(ランダムな英数字であれば何でもOKです)。
 
+## スマホだけで進める場合
+
+スマホの純正「Google Sheets」アプリには「拡張機能」メニューがなく、Apps Scriptを開けません。スマホの場合は、スプレッドシートに紐づけず**単体のApps Scriptプロジェクト**として作る方法で進めてください(下の手順1・2の代わりに、こちらを行う)。PCで進められる場合はこの節は読み飛ばして「手順」に進んでください。
+
+1. Google Sheetsアプリ(またはブラウザ)でスプレッドシートを新規作成し、名前を変更する(例: `生理周期記録`)。
+2. そのスプレッドシートの共有用URLを表示し、`https://docs.google.com/spreadsheets/d/【この部分】/edit...` の【この部分】(長い英数字の並び)をコピーしておく。これが「スプレッドシートID」。
+3. スマホのブラウザ(アプリではなく、Safari/Chromeなど)で https://script.google.com を開き、Googleアカウントでログインする。
+4. 「新しいプロジェクト」をタップして、単体のApps Scriptプロジェクトを作成する。
+5. 最初から入っているコード(`myFunction` など)を全部選択して削除し、`apps-script/cycle-backend.gs` の中身を貼り付ける(コードのコピー方法は前の回答を参照)。
+6. コード内の `CONFIG` の3つの値を書き換える。
+
+```javascript
+const CONFIG = {
+  WRITE_TOKEN: "X5m8PJZ_nVKPZhRWx8qzMyCnEKCWwjO5",
+  READ_TOKEN: "sFcOKesiBvYQT7YQv0oZo06UAa3l_Y4N",
+  SPREADSHEET_ID: "手順2でコピーしたスプレッドシートID",
+};
+```
+
+7. 保存したら、下の「手順」の **4番(シートを作成する)** から続けて進めてください(2番・3番は不要です)。
+
 ## 手順
 
 ### 1. Googleスプレッドシートを新規作成する
@@ -34,6 +55,8 @@
 
 ### 2. Apps Scriptエディタを開く
 
+**スマホの場合は、この手順の代わりに上の「スマホだけで進める場合」を行ってください。**
+
 1. スプレッドシートのメニューから「拡張機能」→「Apps Script」を選ぶ。
 2. 新しいタブでApps Scriptのエディタが開く。
 3. 最初から入っている `myFunction` などのコード(`Code.gs` の中身)を全部選択して削除する。
@@ -42,12 +65,13 @@
 
 1. このリポジトリの `apps-script/cycle-backend.gs` の中身を全文コピーする。
 2. Apps Scriptエディタに貼り付ける。
-3. コードの中の以下の2行を、上で用意したトークンに書き換える。
+3. コードの中の `CONFIG` の2行(WRITE_TOKEN / READ_TOKEN)を、上で用意したトークンに書き換える(`SPREADSHEET_ID` はこの手順の場合、空文字のままでよい)。
 
 ```javascript
 const CONFIG = {
   WRITE_TOKEN: "REPLACE_WITH_YOUR_OWN_WRITE_TOKEN", // 記録の追加・更新・削除ができるトークン
   READ_TOKEN: "REPLACE_WITH_YOUR_OWN_READ_TOKEN", // 閲覧しかできないトークン
+  SPREADSHEET_ID: "",
 };
 ```
 
@@ -57,6 +81,7 @@ const CONFIG = {
 const CONFIG = {
   WRITE_TOKEN: "X5m8PJZ_nVKPZhRWx8qzMyCnEKCWwjO5",
   READ_TOKEN: "sFcOKesiBvYQT7YQv0oZo06UAa3l_Y4N",
+  SPREADSHEET_ID: "",
 };
 ```
 
